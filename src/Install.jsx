@@ -1,20 +1,32 @@
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import { Download, CircleCheck } from "lucide-react";
 
 // The standalone file and dev server don't use the hosted site's worker.
 const hosted = Boolean(document.querySelector('link[rel="manifest"]'));
-let promptEvent;
-let status = "Preparing this device for offline practice…";
-const changed = () => window.dispatchEvent(new Event("reactready-install"));
+const ready = "Ready for offline practice";
+let state = {
+  promptEvent: null,
+  status: hosted && navigator.serviceWorker?.controller
+    ? ready
+    : "Preparing this device for offline practice…",
+};
+const listeners = new Set();
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+function update(patch) {
+  state = { ...state, ...patch };
+  for (const listener of listeners) listener();
+}
+const snapshot = () => state;
 if (hosted) {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-    promptEvent = event;
-    changed();
+    update({ promptEvent: event });
   });
   window.addEventListener("appinstalled", () => {
-    promptEvent = null;
-    changed();
+    update({ promptEvent: null });
   });
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
@@ -23,37 +35,33 @@ if (hosted) {
         const worker = registration.installing;
         worker?.addEventListener("statechange", () => {
           if (worker.state === "redundant" && !registration.active) {
-            status =
-              "Offline download failed. Check your connection and device storage, then reload.";
-            changed();
+            update({
+              status: "Offline download failed. Check your connection and device storage, then reload.",
+            });
           }
         });
         return navigator.serviceWorker.ready;
       })
       .then(() => {
-        status = "Ready for offline practice";
-        changed();
+        update({ status: ready });
       })
       .catch(() => {
-        status = "Offline access is unavailable in this browser.";
-        changed();
+        if (!navigator.serviceWorker.controller) {
+          update({ status: "Offline access is unavailable in this browser." });
+        }
       });
-  } else status = "Offline access requires a supported browser and HTTPS.";
+  } else update({ status: "Offline access requires a supported browser and HTTPS." });
 }
 export default function Install() {
-  const [, update] = useState(0);
-  useEffect(() => {
-    const refresh = () => update((n) => n + 1);
-    window.addEventListener("reactready-install", refresh);
-    return () => window.removeEventListener("reactready-install", refresh);
-  }, []);
+  // A cached launch can finish registration before React subscribes.
+  const { status, promptEvent } = useSyncExternalStore(subscribe, snapshot);
   if (!hosted) return null;
   const standalone = window.matchMedia("(display-mode: standalone)").matches;
   return (
     <section>
       <h3>Mobile and offline access</h3>
       <p role="status">
-        {status === "Ready for offline practice" && (
+        {status === ready && (
           <CircleCheck className="green" size={16} />
         )}{" "}
         {status}
@@ -69,10 +77,8 @@ export default function Install() {
         <button
           className="smallbtn primary"
           onClick={() => {
-            const event = promptEvent;
-            promptEvent = null;
-            event?.prompt();
-            changed();
+            promptEvent.prompt();
+            update({ promptEvent: null });
           }}
         >
           <Download size={16} />
