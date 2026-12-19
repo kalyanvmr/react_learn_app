@@ -1,3 +1,4 @@
+import { storage } from "./storage";
 import Sprint from "./Sprint";
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
@@ -23,7 +24,7 @@ import { questions } from "./bank";
 import "./practice.css";
 const Playground = lazy(() => import("./Playground"));
 const ratings = () =>
-  JSON.parse(localStorage.getItem("interview-ratings") ?? "{}");
+  JSON.parse(storage.getItem("interview-ratings") ?? "{}");
 const countReady = (r) => questions.filter((q) => r[q.key] === "Ready").length;
 
 export function Invite({ go }) {
@@ -153,7 +154,7 @@ function Timer() {
 function Card({ item, rate, status, Editor, study }) {
   const [show, R] = useState(false);
   const key = "voice-" + item.key;
-  const [draft, N] = useState(() => localStorage.getItem(key) ?? "");
+  const [draft, N] = useState(() => storage.getItem(key) ?? "");
   return (
     <div className="rehearse">
       {item.task ? (
@@ -176,7 +177,7 @@ function Card({ item, rate, status, Editor, study }) {
             value={draft}
             onChange={(e) => {
               N(e.target.value);
-              localStorage.setItem(key, e.target.value);
+              storage.setItem(key, e.target.value);
             }}
           />
         </>
@@ -438,7 +439,7 @@ export function Bank({ initial, Editor, study }) {
                 rate={(v) => {
                   const next = { ...scores, [item.key]: v };
                   A(next);
-                  localStorage.setItem(
+                  storage.setItem(
                     "interview-ratings",
                     JSON.stringify(next),
                   );

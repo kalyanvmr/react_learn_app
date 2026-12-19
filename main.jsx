@@ -1,6 +1,8 @@
+import { storage } from "./storage";
 import React, { useState as state, useEffect as effect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  CodeXml,
   Layers3,
   LayoutDashboard,
   BookOpen,
@@ -40,6 +42,7 @@ import { tasks } from "./coding";
 import { interview } from "./interviews";
 import { Bank, Challenge, Invite } from "./Practice";
 import Stack from "./Stack";
+const Challenges = React.lazy(() => import("./challenges/Challenges"));
 const tabs = [
   "Overview",
   "Curriculum",
@@ -48,6 +51,7 @@ const tabs = [
   "Bookmarks",
   "Projects",
   "Interview Q&A",
+  "React challenges",
 ];
 const modes = ["Quick quiz", "Flashcards", "Coding lab"];
 const symbols = [
@@ -114,7 +118,7 @@ const date = (n = 0) => {
 function App() {
   const [data, set] = state(
     () =>
-      JSON.parse(localStorage.getItem("rr1")) || {
+      JSON.parse(storage.getItem("rr1")) || {
         done: [],
         saved: [],
         days: {},
@@ -128,7 +132,7 @@ function App() {
     [group, G] = state(-1),
     [goal, H] = state(false);
   effect(() => {
-    localStorage.setItem("rr1", JSON.stringify(data));
+    storage.setItem("rr1", JSON.stringify(data));
   }, [data]);
   const { done, saved, days } = data,
     has = (l) => done.includes(l.id),
@@ -220,6 +224,15 @@ function App() {
   }
   const practice = (
     <div className="panel practice">
+      <button onClick={() => navigate(7)}>
+        <span className="mini m2">
+          <CodeXml size={20} />
+        </span>
+        <div className="grow">
+          React challenges<small>66 builds with live previews</small>
+        </div>
+        <ChevronRight size={17} />
+      </button>
       {modes.map((m, i) => {
         const Icon = [Brain, Copy, Terminal][i];
         return (
@@ -333,6 +346,7 @@ function App() {
         {nav(5, FolderKanban)}
         {nav(4, Bookmark)}
         <label>Practice</label>
+        {nav(7, CodeXml)}
         {modes.map((m, i) => {
           const I = [Brain, Copy, Terminal][i];
           return (
@@ -432,6 +446,10 @@ function App() {
                 }}
               />
             </>
+          ) : page === 7 ? (
+            <React.Suspense fallback={<p>Opening React challenges…</p>}>
+              <Challenges />
+            </React.Suspense>
           ) : page === 0 ? (
             <>
               <h1>Welcome back, Kalyan</h1>
@@ -681,7 +699,7 @@ function Question({ l, onAnswer }) {
 function Lesson({ l, done, complete, advance, rehearse }) {
   const [reference, url, prompt] = resources[l.g];
   const key = "rr-note-" + l.id;
-  const [note, setNote] = state(() => localStorage.getItem(key) ?? "");
+  const [note, setNote] = state(() => storage.getItem(key) ?? "");
   const [answered, A] = state(false),
     [attempt, B] = state(0);
   return (
@@ -702,7 +720,7 @@ function Lesson({ l, done, complete, advance, rehearse }) {
           value={note}
           onChange={(e) => {
             setNote(e.target.value);
-            localStorage.setItem(key, e.target.value);
+            storage.setItem(key, e.target.value);
           }}
         />
       </details>
@@ -898,7 +916,7 @@ function Lab() {
 function Editor({ task: [title, desc, args, answer, test], embedded = false }) {
   const template = "function solve(" + args + ") {\n  return ";
   const [code, E] = state(
-      () => localStorage.getItem("js:" + title) ?? template + "undefined\n}",
+      () => storage.getItem("js:" + title) ?? template + "undefined\n}",
     ),
     [result, R] = state("");
   function run() {
@@ -942,7 +960,7 @@ function Editor({ task: [title, desc, args, answer, test], embedded = false }) {
         value={code}
         onChange={(e) => {
           E(e.target.value);
-          localStorage.setItem("js:" + title, e.target.value);
+          storage.setItem("js:" + title, e.target.value);
           R("");
         }}
       />

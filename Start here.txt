@@ -1,0 +1,18 @@
+Welcome to ReactReady
+
+1. Extract this ZIP.
+2. Open ReactReady.html in Chrome, Edge, Safari or Firefox.
+3. Select Start learning. Change the code, answer the quiz and try the challenge.
+
+For five-year interview practice, try Question bank → Senior, then Mock interview → Senior loop. Use Full-stack Q&A for JavaScript, TypeScript, React, Redux and Node.js sample answers.
+
+Your progress is local. Use My progress → Export before moving files or changing devices. Avoid private browsing if you want drafts to persist.
+
+On phones, open the file in a browser with JavaScript enabled. Some file preview apps will not run the code. For another way to practice from your phone, see the local Wi-Fi instructions in source/README.md.
+
+For VS Code, open the source folder, install Node.js 24 LTS and run these commands in its terminal.
+
+    npm ci
+    npm run dev
+
+Open the URL printed by Vite. See source/README.md for the full Vitest exercises and rebuild instructions.

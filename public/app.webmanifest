@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "ReactReady",
+  "short_name": "ReactReady",
+  "description": "Practice React interviews with lessons, coding challenges and mock interviews.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0e18",
+  "theme_color": "#0b0d17",
+  "icons": [
+    {"src": "./reactready-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./reactready-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "./reactready-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

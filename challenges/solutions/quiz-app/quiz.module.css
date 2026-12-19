@@ -1,0 +1,107 @@
+.button, .quiz_container_footer button {
+  all: unset;
+  padding: 0.5rem 1rem;
+  background: #2c3658;
+  margin-left: auto;
+  border-radius: 0.2rem;
+  outline: none;
+  border: none;
+  cursor: pointer;
+}
+.button:active, .quiz_container_footer button:active {
+  transform: scale(0.98);
+}
+.button:disabled, .quiz_container_footer button:disabled {
+  background: rgba(44, 54, 88, 0.3);
+  cursor: not-allowed;
+}
+.button:disabled:active, .quiz_container_footer button:disabled:active {
+  transform: none;
+}
+
+.app {
+  width: 100%;
+  min-height: 85vh;
+  background-color: #2c3658;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.quiz_container {
+  color: #ffffff;
+  height: 30rem;
+  width: 30rem;
+  padding: 1rem 2rem;
+  background: #699cf4;
+  border-radius: 1rem;
+  border-top: 5px solid #00fff2;
+  transition: all 0.3s ease-in;
+}
+.quiz_container_header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-content: space-between;
+}
+.quiz_container_footer {
+  width: 100%;
+  display: inline-flex;
+  flex-direction: row-reverse;
+}
+.question {
+  min-height: 20rem;
+}
+.question h2 {
+  min-height: 5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  background: rgba(0, 255, 242, 0.2);
+  border-radius: 0.4rem;
+  padding: 1rem;
+  border: 2px solid rgba(0, 255, 242, 0.5);
+}
+.question_choices {
+  list-style: none;
+  list-style-position: inside;
+  padding-left: 0;
+}
+.question_choices > * {
+  margin-block: 0.4rem;
+}
+.question_choices_choice {
+  padding: 0.5rem;
+  border: 2px solid rgba(44, 54, 88, 0.5);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  background: rgba(44, 54, 88, 0.2);
+}
+.question_choices_choice:active {
+  transform: scale(0.98);
+}
+.question_choices_choice.selected {
+  background: rgba(44, 54, 88, 0.6);
+}
+
+.quiz_result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.quiz_result h3 {
+  background: rgba(0, 255, 242, 0.2);
+  border: 2px solid rgba(0, 255, 242, 0.5);
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+.quiz_result table {
+  background-color: rgba(44, 54, 88, 0.5);
+  border-collapse: collapse;
+}
+.quiz_result table tr > td {
+  padding: 1rem 2rem;
+  border: 2px solid rgba(0, 255, 242, 0.5);
+}

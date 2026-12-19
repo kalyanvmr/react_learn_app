@@ -1,3 +1,4 @@
+import { storage } from "./storage";
 import React, { useState } from "react";
 import { transform } from "sucrase";
 import runtime from "virtual:preview";
@@ -27,7 +28,7 @@ export default function Playground({ item }) {
   const key = "draft:" + item.key;
   const [draft, set] = useState(
     () =>
-      localStorage.getItem(key) ??
+      storage.getItem(key) ??
       "function App() {\n  return <div>Start here</div>\n}",
   );
   const [preview, P] = useState(null);
@@ -51,7 +52,7 @@ export default function Playground({ item }) {
         value={draft}
         onChange={(e) => {
           set(e.target.value);
-          localStorage.setItem(key, e.target.value);
+          storage.setItem(key, e.target.value);
         }}
       />
       <div className="filters">

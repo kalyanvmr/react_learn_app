@@ -1,0 +1,21 @@
+.main {
+  text-align: center;
+  font-size: 1.5rem;
+}
+.main section {
+  margin: 1rem 0;
+}
+.main section div {
+  margin: 1rem 0;
+}
+.main section button {
+  padding: 0.25rem 1rem;
+  margin: 0 0.5rem;
+  font-size: 1.5rem;
+}
+.main input {
+  width: 5rem;
+  padding: 0.15rem;
+  margin-left: 1rem;
+  font-size: 1.5rem;
+}

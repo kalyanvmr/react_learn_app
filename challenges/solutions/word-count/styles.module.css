@@ -1,0 +1,64 @@
+/* WordCounter.module.css */
+.container {
+  max-width: 600px;
+  padding: 20px;
+  margin: 0 auto;
+  margin-top: 20px;
+  background-color: #fff;
+  border-radius: 5px;
+}
+.container h1 {
+  color: #333;
+  text-align: center;
+}
+.container textarea {
+  width: 100%;
+  height: 150px;
+  padding: 10px;
+  margin-bottom: 10px;
+  resize: none;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+.container .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.container #char-limit {
+  width: 80px;
+}
+.container button {
+  padding: 8px 16px;
+  margin-top: 10px;
+  color: #fff;
+  cursor: pointer;
+  background-color: #333;
+  border: none;
+  border-radius: 5px;
+}
+.container button:hover {
+  background-color: #555;
+}
+.container .highlight {
+  margin-top: 20px;
+}
+.container input[type=text] {
+  width: 200px;
+  padding: 5px;
+  margin-right: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+.container .highlight-button {
+  color: #fff;
+  background-color: #f2a154;
+}
+.container .highlight-button:hover {
+  background-color: #f93;
+}
+.container .highlighted {
+  font-weight: bold;
+  background-color: yellow;
+}

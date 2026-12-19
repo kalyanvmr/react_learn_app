@@ -1,0 +1,32 @@
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+  vitest: 5.1.0
+  vite-plus: 1.6.0
+  '@vitest/coverage-v8': 5.1.0
+  '@vitest/ui': 5.1.0
+  actions-up: 2.0.0
+overrides:
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: '*'
+    vitest: '*'
+
+# Supply-chain hardening
+strictDepBuilds: true
+minimumReleaseAge: 2880
+trustPolicy: no-downgrade
+# semver 6.x predates npm provenance; 7.x has it, so 6.3.1 reads as a
+# downgrade. Required by @babel/core (via shadcn). Pin the exception exactly.
+trustPolicyExclude:
+  - semver@6.3.1
+# For the agent workflows. esbuild (via tsx): its postinstall only optimises
+# the binary path, and the platform binary ships as an optional dependency.
+# Claude Code and agent-browser are not dependencies: the workflows install
+# them globally (.github/actions/setup-agent).
+allowBuilds:
+  esbuild: false
