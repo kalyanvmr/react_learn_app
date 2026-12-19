@@ -35,6 +35,10 @@ import {
 import "@fontsource-variable/inter";
 import "./style.css";
 import { groups, all, resources } from "./course";
+import { MessagesSquare } from "lucide-react";
+import { tasks } from "./coding";
+import { interview } from "./interviews";
+import { Bank, Challenge, Invite } from "./Practice";
 import Stack from "./Stack";
 const tabs = [
   "Overview",
@@ -43,6 +47,7 @@ const tabs = [
   "Mock interviews",
   "Bookmarks",
   "Projects",
+  "Interview Q&A",
 ];
 const modes = ["Quick quiz", "Flashcards", "Coding lab"];
 const symbols = [
@@ -171,10 +176,12 @@ function App() {
   const [menu, setMenu] = state(false),
     [filter, F] = state(-1),
     [scope, D] = state(-1);
+  const [focus, focusOn] = state(null);
   const current = groups[next.g],
     percent = Math.floor((100 * done.length) / all.length);
   function navigate(p, m) {
     go(p, m);
+    focusOn(null);
     F(-1);
     D(-1);
     setMenu(false);
@@ -322,6 +329,7 @@ function App() {
         <label>Workspace</label>
         {nav(0, LayoutDashboard)}
         {nav(1, BookOpen)}
+        {nav(6, MessagesSquare)}
         {nav(5, FolderKanban)}
         {nav(4, Bookmark)}
         <label>Practice</label>
@@ -396,7 +404,12 @@ function App() {
           {topic ? (
             <>
               <div className="between">
-                <button onClick={() => T(null)}>
+                <button
+                  onClick={() => {
+                    T(null);
+                    window.scrollTo(0, 0);
+                  }}
+                >
                   <ArrowLeft size={17} />
                   {tabs[page]}
                 </button>
@@ -404,6 +417,10 @@ function App() {
               </div>
               <Lesson
                 key={topic.id}
+                rehearse={() => {
+                  navigate(6);
+                  focusOn(topic.id);
+                }}
                 l={topic}
                 done={has(topic)}
                 complete={finish}
@@ -448,6 +465,7 @@ function App() {
                   </button>
                 </div>
               </section>
+              <Invite go={() => navigate(6)} />
               <div className="grid">
                 <div>
                   <div className="between heading">
@@ -525,7 +543,16 @@ function App() {
                 </button>
               )}
               <h1>{modes[mode] || groups[group]?.title || tabs[page]}</h1>
-              {page === 5 ? (
+              {page === 6 ? (
+                <Bank
+                  initial={focus}
+                  Editor={Editor}
+                  study={(l) => {
+                    focusOn(l.id);
+                    open(l);
+                  }}
+                />
+              ) : page === 5 ? (
                 <>
                   <p>
                     Build these projects locally. Track your implementation,
@@ -651,7 +678,7 @@ function Question({ l, onAnswer }) {
     </>
   );
 }
-function Lesson({ l, done, complete, advance }) {
+function Lesson({ l, done, complete, advance, rehearse }) {
   const [reference, url, prompt] = resources[l.g];
   const key = "rr-note-" + l.id;
   const [note, setNote] = state(() => localStorage.getItem(key) ?? "");
@@ -665,8 +692,7 @@ function Lesson({ l, done, complete, advance }) {
       <h1>{l.name}</h1>
       <h3>{l.q}</h3>
       <p>{l.lesson}</p>
-      <label>Example</label>
-      <pre>{l.code}</pre>
+      <Challenge l={l} rehearse={rehearse} />
       <details>
         <summary>Senior interview follow-up</summary>
         <p>{prompt}</p>
@@ -693,12 +719,12 @@ function Lesson({ l, done, complete, advance }) {
         key={attempt}
         l={l}
         onAnswer={(ok) => {
-          A(true);
+          A(ok ? "pass" : "retry");
           if (ok) complete(l);
         }}
       />
       {answered &&
-        (done ? (
+        (answered === "pass" ? (
           <button className="dark" onClick={advance}>
             Next unfinished lesson <ArrowRight />
           </button>
@@ -763,7 +789,7 @@ function Drill({ mode, mark, scope }) {
           </h2>
           {missed.map((x) => (
             <p key={x.id}>
-              <strong>{x.name}</strong> — {x.lesson}
+              <strong>{x.name}</strong> — {interview[x.id].answer}
             </p>
           ))}
           <button
@@ -807,7 +833,7 @@ function Drill({ mode, mark, scope }) {
               )}
               {show ? (
                 <>
-                  <p>{l.lesson}</p>
+                  <p>{interview[l.id].answer}</p>
                   {mock && (
                     <p>
                       Did you explain the mechanism, give a project example and
@@ -850,114 +876,6 @@ function Drill({ mode, mark, scope }) {
     </article>
   );
 }
-const tasks = [
-  [
-    "Cart total",
-    "Sum price times quantity for all items. Return zero for an empty cart.",
-    "cart",
-    "cart.reduce((sum,x)=>sum+x.price*x.quantity,0)",
-    "solve([{price:4,quantity:2},{price:3,quantity:0}])===8 && solve([])===0",
-  ],
-  [
-    "Safe display name",
-    "Return user.profile.name or Guest when missing. Preserve an empty string.",
-    "user",
-    'user?.profile?.name ?? "Guest"',
-    'solve(null)==="Guest" && solve({})==="Guest" && solve({profile:{name:""}})==="" && solve({profile:{name:"Jo"}})==="Jo"',
-  ],
-  [
-    "Group by status",
-    "Return an object mapping status strings to their frequencies.",
-    "rows",
-    "rows.reduce((a,r)=>({...a,[r.status]:(a[r.status]??0)+1}),{})",
-    'solve([{status:"ok"},{status:"ok"}]).ok===2 && Object.keys(solve([])).length===0',
-  ],
-  [
-    "Private counter",
-    "Return a function that increments a private counter before returning it. Each counter must be independent.",
-    "start",
-    "() => ++start",
-    "(()=>{const a=solve(0),b=solve(4);return a()===1 && b()===5 && a()===2})()",
-  ],
-  [
-    "Memoize one argument",
-    "Accept a function of one number and cache its result per argument, including zero results.",
-    "fn",
-    "(()=>{const cache=new Map(); return x=>{if(!cache.has(x))cache.set(x,fn(x)); return cache.get(x)}})()",
-    "(()=>{let n=0;const f=solve(x=>{n++;return x*2});return f(0)===0 && f(2)===4 && f(0)===0 && n===2})()",
-  ],
-
-  [
-    "Functional updater",
-    "Return the updater function you would pass to setCount to add step to the latest count.",
-    "step",
-    "prev => prev + step",
-    "solve(2)(3)===5 && solve(-1)(0)===-1",
-  ],
-  [
-    "Immutable toggle",
-    "Toggle done for a matching id. Return a new array and preserve unchanged item references.",
-    "items, id",
-    "items.map(x => x.id === id ? {...x, done: !x.done} : x)",
-    "out!==items && out[0]===items[0] && out[1].done===true && items[1].done===false && solve(out,2)[1].done===false",
-  ],
-  [
-    "Derived state",
-    "Return only open items (done is false) without mutating the array.",
-    "items",
-    "items.filter(x => !x.done)",
-    "solve(items).length===1 && solve(items)[0].id===2 && solve([]).length===0 && items.length===2",
-  ],
-  [
-    "Counter reducer",
-    'Support actions {type:"add", amount:number} and {type:"reset"}. Return the old numeric state for unknown actions.',
-    "state, action",
-    'action.type==="add" ? state+action.amount : action.type==="reset" ? 0 : state',
-    'solve(4,{type:"add",amount:3})===7 && solve(7,{type:"reset"})===0 && solve(1,{})===1',
-  ],
-  [
-    "Deduplication",
-    "Merge two pages of numeric IDs, preserving first occurrence order and removing duplicates.",
-    "a, b",
-    "[...new Set([...a,...b])]",
-    'JSON.stringify(solve([3,1,3],[1,2]))==="[3,1,2]" && solve([],[]).length===0',
-  ],
-  [
-    "Normalize entities",
-    "Return an object with ids in input order and an entities dictionary keyed by id.",
-    "rows",
-    "({ids:rows.map(x=>x.id), entities:Object.fromEntries(rows.map(x=>[x.id,x]))})",
-    'solve(items).entities[2]===items[1] && solve(items).ids.join()==="1,2" && solve([]).ids.length===0',
-  ],
-  [
-    "Redux selector",
-    "Return the names of active users in the order specified by state.ids.",
-    "state",
-    "state.ids.map(id=>state.entities[id]).filter(u=>u.active).map(u=>u.name)",
-    'solve({ids:[2,1,3],entities:{1:{active:true,name:"A"},2:{active:true,name:"B"},3:{active:false,name:"C"}}}).join()==="B,A"',
-  ],
-  [
-    "Runtime validation",
-    "Accept only non-null objects with an integer id and a string name. Return a boolean.",
-    "x",
-    'Number.isInteger(x?.id) && typeof x.name==="string"',
-    'solve(null)===false && solve({id:"1",name:"A"})===false && solve({id:1,name:"A"})===true && solve({id:1.2,name:"A"})===false',
-  ],
-  [
-    "API pagination",
-    "Given numeric page and size, return {limit, offset}. Pages start at one. Clamp size between 1 and 100 and page to at least 1. Inputs are integers.",
-    "page,size",
-    "(()=>{const limit=Math.max(1,Math.min(100,size)); return {limit,offset:(Math.max(1,page)-1)*limit}})()",
-    "solve(3,200).offset===200 && solve(0,8).offset===0 && solve(1,0).limit===1 && solve(3,10).offset===20",
-  ],
-  [
-    "Express middleware",
-    "Return a middleware function that calls next() for req.user.role matching role, and otherwise calls res.sendStatus(403).",
-    "role",
-    "(req,res,next)=>req.user?.role===role ? next() : res.sendStatus(403)",
-    '(()=>{const f=solve("editor"),calls=[],r={sendStatus:x=>calls.push(x)},next=()=>calls.push(200);f({},r,next);f({user:{role:"viewer"}},r,next);f({user:{role:"editor"}},r,next);return calls.join()==="403,403,200"})()',
-  ],
-];
 function Lab() {
   const [index, I] = state(0);
   return (
@@ -977,22 +895,24 @@ function Lab() {
     </>
   );
 }
-function Editor({ task: [title, desc, args, answer, test] }) {
+function Editor({ task: [title, desc, args, answer, test], embedded = false }) {
   const template = "function solve(" + args + ") {\n  return ";
-  const [code, E] = state(template + "undefined\n}"),
+  const [code, E] = state(
+      () => localStorage.getItem("js:" + title) ?? template + "undefined\n}",
+    ),
     [result, R] = state("");
   function run() {
     R("Running…");
     const url = URL.createObjectURL(
       new Blob(
         [
-          '"use strict"; try {\n' +
+          '"use strict"; (async()=>{try {\n' +
             code +
             "\nconst items=[{id:1,done:true},{id:2,done:false}];" +
             (title === "Immutable toggle" ? "const out=solve(items,2);" : "") +
             "postMessage((" +
             test +
-            ')?"Tests passed!":"Tests failed. Review the sample checks.")} catch(e){postMessage(e.message)}',
+            ')?"Tests passed!":"Tests failed. Review the sample checks.")} catch(e){postMessage(e.message)}})()',
         ],
         { type: "text/javascript" },
       ),
@@ -1010,14 +930,19 @@ function Editor({ task: [title, desc, args, answer, test] }) {
   }
   return (
     <article>
-      <h3>{title}</h3>
-      <p>{desc}</p>
+      {!embedded && (
+        <>
+          <h3>{title}</h3>
+          <p>{desc}</p>
+        </>
+      )}
       <textarea
         spellCheck={false}
         className="code"
         value={code}
         onChange={(e) => {
           E(e.target.value);
+          localStorage.setItem("js:" + title, e.target.value);
           R("");
         }}
       />
@@ -1027,12 +952,20 @@ function Editor({ task: [title, desc, args, answer, test] }) {
       <p>{result}</p>
       <details>
         <summary>Sample checks</summary>
+        {test.includes("items") && (
+          <code>
+            const items =
+            [&#123;id:1,done:true&#125;,&#123;id:2,done:false&#125;]
+          </code>
+        )}
         <pre>{test}</pre>
       </details>
-      <details>
-        <summary>Solution</summary>
-        <pre>{template + answer + "\n}"}</pre>
-      </details>
+      {!embedded && (
+        <details>
+          <summary>Solution</summary>
+          <pre>{template + answer + "\n}"}</pre>
+        </details>
+      )}
     </article>
   );
 }

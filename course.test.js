@@ -32,3 +32,39 @@ test("lesson content, answer options and saved progress IDs", () => {
   }
   assert.equal(all.find((l) => l.id === "1-5").right, "Pick<User, Fields>");
 });
+
+import { questions } from "./bank.js";
+import { interview } from "./interviews.js";
+import { tasks, components } from "./coding.js";
+import { transform } from "sucrase";
+
+test("each lesson has a working blank, a spoken answer and a follow-up", () => {
+  assert.equal(Object.keys(interview).length, all.length);
+  for (const lesson of all) {
+    const { token, answer, follow, reply } = interview[lesson.id];
+    assert.ok(token && lesson.code.includes(token), lesson.name);
+    assert.ok(
+      answer.length > 70 && reply.length > 70 && follow.endsWith("?"),
+      lesson.name,
+    );
+  }
+});
+test("every bank entry has a unique key, lesson and model answer", () => {
+  assert.equal(new Set(questions.map((q) => q.key)).size, questions.length);
+  for (const item of questions)
+    assert.ok(item.lesson && item.q && item.a, item.key);
+  assert.equal(
+    questions.filter((q) => q.kind === "Coding").length,
+    tasks.length,
+  );
+});
+test("all playground answers transpile as JSX or TSX", () => {
+  for (const item of components)
+    assert.match(
+      transform(item.code, {
+        transforms: ["jsx", "typescript"],
+        production: true,
+      }).code,
+      /function App/,
+    );
+});
