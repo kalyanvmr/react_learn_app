@@ -1,5 +1,5 @@
-const version="5577441a5e052ae6";
-const files=["Notices.txt","app.webmanifest","assets/index-CFJYLADk.css","assets/index-DMt_wzMy.js","assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2","assets/inter-cyrillic-wght-normal-2agz58b6.woff2","assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2","assets/inter-greek-wght-normal-Cya7PFu9.woff2","assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2","assets/inter-latin-wght-normal-B-_oQOMI.woff2","assets/inter-vietnamese-wght-normal-DhWuCktV.woff2","index.html","reactready-192.png","reactready-512.png","reactready-maskable.png"];
+const version="0f5f42c754fa4e7d";
+const files=["Notices.txt","app.webmanifest","assets/index-CFJYLADk.css","assets/index-Ci_amUht.js","assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2","assets/inter-cyrillic-wght-normal-2agz58b6.woff2","assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2","assets/inter-greek-wght-normal-Cya7PFu9.woff2","assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2","assets/inter-latin-wght-normal-B-_oQOMI.woff2","assets/inter-vietnamese-wght-normal-DhWuCktV.woff2","index.html","reactready-192.png","reactready-512.png","reactready-maskable.png"];
 // The site build prefixes this worker with the content version and file list.
 // Only manage caches in this project's scope. Other GitHub Pages projects may
 // run on the same origin.
