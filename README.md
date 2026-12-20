@@ -2,9 +2,25 @@
 
 ReactReady combines interactive lessons, a study library, live React and JavaScript challenges, output predictions and a mock interview simulator. It is independent of employers. None of the questions are represented as real Deloitte interview material.
 
+## Learn in Telugu and rehearse in English
+
+Open any of the 32 topics in **Learning path**. The **Telugu explanation** tab has a short video with AI narration, Telugu captions and four chapters. Select a chapter or a timestamp in **Telugu transcript & code** to replay a specific example. Set the speed to 0.75× to slow the narration. If an English API name sounds unfamiliar, check the spelling in the code. The player remembers your place while you switch tabs in the same session.
+
+**Interview QA** includes 128 English questions with sample spoken answers. Each lesson covers a core concept, an example, a common pitfall and a senior follow-up. Choose **Study** to read them or **Rehearse** to answer aloud before revealing the sample. The app does not record your voice. Adapt project examples to your own work.
+
+Use the previous and next lesson links to keep the current video or interview tab open. Direct links end in `#/l/use-state/telugu` or `#/l/use-state/interview` for the useState lesson. The standalone file includes the videos. The web version caches them during installation. Allow about 41 MB for the website files and wait for offline readiness before disconnecting.
+
+The scripts, interviews and media are in [src/mentoring](src/mentoring). The narrated clips are for personal, noncommercial study. See the [voice and font credits](src/mentoring/CREDITS.md).
+
+## Team of the Year
+
+Tap the gold React crest on the dashboard to reveal your player card. The card shows your current level, XP, completed lessons, study streak and progress toward the next level. It uses the same learning history as My progress. Stadium lights and gold foil animate on the dashboard. Completing a level triggers a celebration. Settings → Reduce animations turns off those effects. ReactReady also respects the device’s reduced-motion preference.
+
+The championship illustrations, icons and animations use original artwork and are bundled for offline use.
+
 ## Install on Android
 
-The web build works under the GitHub Pages project path. The repository owner must enable Pages with **Deploy from a branch**, select **gh-pages** and **/ (root)**, then save. The app is available only after GitHub reports a successful deployment. A private repository requires a GitHub plan that supports private-source Pages. The published app is normally public.
+The web build works under the GitHub Pages project path. The repository owner must enable Pages with **Deploy from a branch**, select the branch containing the built site and **/ (root)**, then save. Choose **main** for the separate public website repository or **gh-pages** for the existing source repository. The app is available only after GitHub reports a successful deployment. A private repository requires a GitHub plan that supports private-source Pages. The published app is normally public.
 
 | Step | What to do in Chrome |
 | --- | --- |

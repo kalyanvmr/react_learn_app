@@ -28,6 +28,35 @@ self.addEventListener("activate", (event) => {
     })(),
   );
 });
+// Media players seek with byte ranges. Cache the whole MP4 once on install
+// and slice a fresh response for each request, including when offline.
+async function videoRange(cached, range) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
+  if (!match || !(match[1] || match[2])) return cached;
+  const blob = await cached.blob();
+  const size = blob.size;
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end =
+    match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (start > end) {
+    return new Response(null, {
+      status: 416,
+      headers: { "Content-Range": "bytes */" + size },
+    });
+  }
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Accept-Ranges": "bytes",
+      "Content-Type": "video/mp4",
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+      "Content-Length": String(end - start + 1),
+    },
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -41,8 +70,12 @@ self.addEventListener("fetch", (event) => {
   const key = url.href === scope ? index : url.href;
   if (!resources.has(key)) return;
   event.respondWith(
-    caches
-      .open(name)
-      .then(async (cache) => (await cache.match(key)) || fetch(request)),
+    caches.open(name).then(async (cache) => {
+      const cached = await cache.match(key);
+      if (!cached) return fetch(request);
+      const range =
+        url.pathname.endsWith(".mp4") && request.headers.get("Range");
+      return range ? videoRange(cached, range) : cached;
+    }),
   );
 });

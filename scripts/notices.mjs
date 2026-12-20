@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 
 export function buildNotices(moduleIds) {
-  const notices = [readFileSync("challenges/LICENSE", "utf8")];
+  const notices = [readFileSync("challenges/LICENSE", "utf8"), readFileSync("src/mentoring/CREDITS.md", "utf8")];
   for (const name of [
     "react-trainer",
     "study-guides",
@@ -17,6 +17,8 @@ export function buildNotices(moduleIds) {
     "@babel/standalone",
     "lucide-static",
     "@fontsource-variable/inter",
+    "@fontsource/barlow-condensed",
+    "@fontsource/noto-sans-telugu",
     "react",
     "react-dom",
     "scheduler",

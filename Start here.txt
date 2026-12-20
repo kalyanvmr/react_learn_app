@@ -1,8 +1,13 @@
-Welcome to ReactReady
+Welcome to ReactReady · Team of the Year
 
 1. Extract this ZIP.
 2. Open ReactReady.html in Chrome, Edge, Safari or Firefox.
-3. Select Start learning. Change the code, answer the quiz and try the challenge.
+3. Open Learning path and select a topic such as useState.
+4. In Telugu explanation, press Play or choose a chapter. Expand Telugu transcript & code for a written explanation. The videos use AI narration and are included for personal, noncommercial study.
+5. In Interview QA, read the four English sample answers in Study. Switch to Rehearse, answer aloud and select Reveal answer to compare.
+6. Try the Code, Quiz and Challenge tabs. The next lesson link keeps your video or interview tab open when selected.
+
+Tap the gold React crest to see your player card. Settings → Reduce animations pauses the effects.
 
 For five-year interview practice, try Question bank → Senior, then Mock interview → Senior loop. Use Full-stack Q&A for JavaScript, TypeScript, React, Redux and Node.js sample answers.
 

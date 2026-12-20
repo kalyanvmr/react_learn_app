@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useReducer } from "react";
+import React, { useState, useEffect, useLayoutEffect, useReducer } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard,
@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import Home from "./Home";
 import Install from "./Install";
-import { Logo } from "./Space";
+import { Logo } from "./Championship";
 import { store, levelInfo } from "./trainer/store";
 import { Catalog, SearchDialog, Meter, Heading } from "./ui";
 import { Trainer, Trick, Reader, Question, StackAnswer } from "./Study";
@@ -50,10 +50,14 @@ import {
   streak,
 } from "./model";
 import "@fontsource-variable/inter/index.css";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "codemirror5/lib/codemirror.css";
 import "./style.css";
 import "virtual:themes.css";
 import "./integrations.css";
+import "./championship.css";
+import "@fontsource/noto-sans-telugu/telugu-400.css";
+import "./mentoring/mentoring.css";
 
 const groups = [
   [
@@ -343,7 +347,7 @@ function App() {
   const active =
     page === "answers" ? "questions" : page === "l" ? "lessons" : page;
   useEffect(() => store.subscribe(() => update()), []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("still", !motion);
   }, [motion]);
   useEffect(() => {
@@ -446,7 +450,7 @@ function App() {
                 {streak()}
                 <span>day{streak() === 1 ? "" : "s"}</span>
               </a>
-              <a className="points" href="#/progress">
+              <a className="points" key={levelInfo().xp} href="#/progress">
                 <Zap size={17} fill="currentColor" />
                 {levelInfo().xp} XP
               </a>

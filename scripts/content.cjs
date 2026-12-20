@@ -13,7 +13,7 @@ function packTrainer() {
   if (errors.length) throw Error(JSON.stringify(errors).slice(0, 500));
   const { categories, lessons } = library;
   const summaries = lessons.map(content.summarize);
-  const icons = buildSprite([...categories, ...lessons].map((l) => l.icon));
+  const icons = buildSprite([...categories, ...lessons].map((l) => l.icon).concat('circle-play', 'message-square-text', 'mic'));
   const bundle = reactBundle();
   const db = {
     "api/meta.json": {

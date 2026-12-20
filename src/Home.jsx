@@ -3,9 +3,6 @@ import {
   ArrowRight,
   ChevronRight,
   Play,
-  CodeXml,
-  Layers,
-  Mic,
   ArrowUpRight,
   CalendarDays,
   Check,
@@ -14,7 +11,7 @@ import {
   GraduationCap,
   Zap,
 } from "lucide-react";
-import { Space } from "./Space";
+import { PlayerCard, SeasonLabel } from "./Championship";
 import { Meter, ItemRow, pad } from "./ui";
 import {
   course,
@@ -24,7 +21,6 @@ import {
   questions,
   answers,
   pages,
-  all,
   categories,
   count,
   pct,
@@ -33,43 +29,25 @@ import {
   recent,
 } from "./model";
 import { store } from "./trainer/store";
-const names = [
-  "React Foundations",
-  "Hooks & Data Flow",
-  "Patterns & Performance",
-  "Concurrent React",
+const titles = [
+  ["React", "Foundations"],
+  ["Hooks &", "Data Flow"],
+  ["Patterns &", "Performance"],
+  ["Concurrent", "React"],
 ];
 const modes = [
-  ["lab", "Code lab", labs.length + " challenges", "teal", CodeXml],
-  [
-    "tricks",
-    "Predict output",
-    predictions.length + " puzzles",
-    "purple",
-    Layers,
-  ],
-  [
-    "training/quiz",
-    "Quick quiz",
-    meta.questionCount + " questions",
-    "peach",
-    Zap,
-  ],
-  ["mock", "Mock interview", questions.length + " questions", "rose", Mic],
+  ["lab", "Code lab", labs.length + " challenges"],
+  ["tricks", "Predict output", predictions.length + " puzzles"],
+  ["training/quiz", "Quick quiz", meta.questionCount + " questions"],
+  ["mock", "Mock interview", questions.length + " questions"],
 ];
-export function Practice() {
+function Practice() {
   return (
     <div className="modes">
-      {modes.map(([url, title, sub, color, I]) => (
-        <a key={url} className={"mode " + color} href={"#/" + url}>
+      {modes.map(([url, title, sub]) => (
+        <a key={url} className="mode" href={"#/" + url}>
           <div className="modetop">
-            <div className="tile">
-              <I
-                size={26}
-                strokeWidth={2.35}
-                fill={url === "training/quiz" ? "currentColor" : "none"}
-              />
-            </div>
+            <span className="reward-icon" aria-hidden="true" />
             <ArrowUpRight size={19} />
           </div>
           <h3>{title}</h3>
@@ -79,36 +57,28 @@ export function Practice() {
     </div>
   );
 }
-function Hero() {
+function Hero({ name }) {
   const last = recent().find((x) => x.l);
   const active =
     last && !done(last) ? last : course.find((x) => !done(x)) || course[0];
   const level = categories.findIndex((c) => c.id === active.group);
   const section = course.filter((x) => x.group === active.group);
+  const [first, second] = titles[level];
   return (
-    <div
-      className="heroart"
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty(
-          "--dx",
-          ((e.clientX - r.left) / r.width - 0.5) * 14 + "px",
-        );
-      }}
-      onPointerLeave={(e) => e.currentTarget.style.setProperty("--dx", "0px")}
-    >
-      <Space />
+    <div className="heroart">
+      <PlayerCard name={name} />
       <div className="herocopy">
-        <div className="herolabel">
-          <span className="glowdot" />
-          {last ? "Continue learning" : "Start your journey"}
+        <div className="lesson-caption">
+          <SeasonLabel />
+          <h2 className={first.length + second.length > 18 ? "long-title" : ""}>
+            {first} <span>{second}</span>
+          </h2>
+          <p>
+            <span>Lesson {pad(active.number)}</span>
+            <i />
+            {active.title}
+          </p>
         </div>
-        <h2>{names[level]}</h2>
-        <p>
-          <span>Lesson {pad(active.number)}</span>
-          <i />
-          {active.title}
-        </p>
         <div className="heroprogress">
           <Meter value={pct(section)} />
           <b>
@@ -214,8 +184,8 @@ export default function Home({ name }) {
       <div className="welcome row">
         <div>
           <h1>
-            {recentList.length ? "Welcome back" : "Welcome"}, {name}!{" "}
-            <span className="hand">👋</span>
+            {recentList.length ? "Welcome back" : "Welcome"},{" "}
+            <span>{name}!</span>
           </h1>
           <p>
             {recentList.length
@@ -234,7 +204,7 @@ export default function Home({ name }) {
           <ChevronRight size={15} />
         </a>
       </div>
-      <Hero />
+      <Hero name={name} />
       <div className="sectionlabel row">
         <h2>Practice arena</h2>
         <a className="textlink" href="#/training">

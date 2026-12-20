@@ -50,7 +50,7 @@ export function icon(name, cls = '') {
   return `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
 }
 
-export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => document.documentElement.classList.contains('still') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ------------------------------------------------------------------ toasts
 export function toast(title, { sub = '', iconName = 'sparkles', tone = 'indigo', timeout = 3200 } = {}) {
@@ -70,7 +70,7 @@ export function toast(title, { sub = '', iconName = 'sparkles', tone = 'indigo',
 // ------------------------------------------------------------------ confetti
 export function confetti() {
   if (prefersReducedMotion()) return;
-  const colors = ['#0E7490', '#22D3EE', '#15803D', '#2563EB', '#7C3AED', '#F59E0B', '#F97316'];
+  const colors = ['#fac04d', '#ffe7a2', '#408bff', '#ffdb74', '#76c8ff'];
   const host = document.createElement('div');
   host.className = 'confetti';
   host.setAttribute('aria-hidden', 'true');
@@ -82,7 +82,6 @@ export function confetti() {
     p.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
     p.style.animationDelay = `${Math.random() * 0.35}s`;
     p.style.animationDuration = `${1.2 + Math.random() * 0.9}s`;
-    if (i % 3 === 0) p.style.borderRadius = '50%';
     host.appendChild(p);
   }
   document.getElementById("rt-portal").appendChild(host);

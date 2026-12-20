@@ -8,12 +8,16 @@ import { createEditor, codeToolbar } from '../components/editor.js';
 import { outputHTML, mountOutput } from '../components/preview.js';
 import { runTests } from '../components/sandbox.js';
 
+import { telugu, interview } from '../../mentoring/panels.js';
+
 const TABS = [
   { id: 'overview', icon: 'book-open' },
   { id: 'structure', icon: 'network' },
   { id: 'code', icon: 'code-xml' },
   { id: 'quiz', icon: 'list-checks' },
   { id: 'challenge', icon: 'puzzle' },
+  { id: 'telugu', icon: 'circle-play' },
+  { id: 'interview', icon: 'message-square-text' },
 ];
 
 // Per-lesson UI state that should survive re-renders (e.g. language switch).
@@ -102,6 +106,11 @@ export function render(ctx) {
         b.setAttribute('aria-selected', String(on));
         b.tabIndex = on ? 0 : -1;
       });
+      // Keep the study format across topics without changing existing exercise links.
+      for (const a of root.querySelectorAll('.pager a')) {
+        const base = a.hash.split('/').slice(0, 3).join('/');
+        a.hash = ['telugu', 'interview'].includes(next) ? base + '/' + next : base;
+      }
       panel.setAttribute('aria-labelledby', `tab-${next}`);
       if (push) history.replaceState(null, '', `#/l/${p.id}${next === 'overview' ? '' : `/${next}`}`);
       panel.style.animation = 'none';
@@ -119,14 +128,18 @@ export function render(ctx) {
       const b = e.target.closest('[role="tab"]');
       if (!b) return;
       selectTab(b.dataset.tab);
-      const top = root.querySelector('.tabs-wrap').getBoundingClientRect().top + window.scrollY - 90;
-      if (window.scrollY > top) window.scrollTo({ top });
+      // The sticky tabs may already be pinned while reading a long panel.
+      const tabs = root.querySelector('.tabs-wrap');
+      const top = panel.getBoundingClientRect().top + window.scrollY - tabs.offsetHeight - 30;
+      if (window.scrollY > top || ['telugu', 'interview'].includes(b.dataset.tab)) {
+        window.scrollTo({ top });
+      }
     });
     tablist.addEventListener('keydown', (e) => {
       const tabs = [...tablist.querySelectorAll('[role="tab"]')];
       const i = tabs.indexOf(document.activeElement);
       if (i < 0) return;
-      const rtl = document.documentElement.dir === 'rtl';
+      const rtl = getComputedStyle(tablist).direction === 'rtl';
       let j = null;
       if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) j = (i + 1) % tabs.length;
       else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) j = (i - 1 + tabs.length) % tabs.length;
@@ -195,6 +208,8 @@ function workbench(panel, { editorHost, outputEl, value, onChange, onManualRun }
 // ------------------------------------------------------------------ panels
 
 const PANELS = {
+  telugu,
+  interview,
   overview(panel, p) {
     panel.innerHTML = `<div class="stack">
       <section class="block intent-card" data-cat="${esc(p.category)}">

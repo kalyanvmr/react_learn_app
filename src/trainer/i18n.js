@@ -55,7 +55,7 @@ const dict = {
       solved: 'Solved',
     },
     lesson: {
-      tabs: { overview: 'Overview', structure: 'Structure', code: 'Code', quiz: 'Quiz', challenge: 'Challenge' },
+      tabs: { overview: 'Overview', structure: 'Structure', code: 'Code', quiz: 'Quiz', challenge: 'Challenge', telugu: 'Telugu explanation', interview: 'Interview QA' },
       tabsLabel: 'Lesson sections',
       markLearned: 'Mark as learned',
       learned: 'Learned',
@@ -300,7 +300,7 @@ const dict = {
       solved: 'حل‌شده',
     },
     lesson: {
-      tabs: { overview: 'مرور کلی', structure: 'ساختار', code: 'کد', quiz: 'آزمون', challenge: 'چالش' },
+      tabs: { overview: 'مرور کلی', structure: 'ساختار', code: 'کد', quiz: 'آزمون', challenge: 'چالش', telugu: 'توضیح تلوگو', interview: 'پرسش‌های مصاحبه' },
       tabsLabel: 'بخش‌های درس',
       markLearned: 'علامت‌گذاری به‌عنوان آموخته‌شده',
       learned: 'آموخته‌شده',

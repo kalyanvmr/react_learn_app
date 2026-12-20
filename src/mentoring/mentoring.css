@@ -1,0 +1,379 @@
+/* Keep all lesson formats visible even when the navigation takes up a column. */
+.rt .tabs-wrap,
+.rt .coach {
+  container-type: inline-size;
+}
+.rt .tabs {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  overflow: visible;
+}
+.rt .tabs .tab {
+  padding: 8px 7px;
+  gap: 6px;
+  font-size: 13px;
+}
+.rt .tabs .tab .icon {
+  width: 17px;
+  height: 17px;
+}
+.rt .tabs :is(#tab-telugu, #tab-interview)[aria-selected="false"] {
+  background: #152c50;
+  color: #dceaff;
+}
+.rt .tabs :is(#tab-telugu, #tab-interview) .icon {
+  color: var(--gold);
+}
+@container (max-width: 930px) {
+  .rt .tabs {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .rt .tabs .tab {
+    grid-column: span 2;
+  }
+  .rt .tabs :is(#tab-telugu, #tab-interview) {
+    grid-column: span 5;
+    flex-direction: row;
+    min-height: 42px;
+    padding-inline: 2px;
+  }
+}
+@container (max-width: 584px) {
+  .rt .tabs {
+    padding: 4px;
+    gap: 2px;
+  }
+  .rt .tabs .tab {
+    flex-direction: column;
+    padding: 6px 0;
+    gap: 3px;
+    font-size: clamp(9px, 3cqi, 12px);
+  }
+  .rt .tabs :is(#tab-telugu, #tab-interview) {
+    font-size: clamp(10px, 3.35cqi, 13px);
+    gap: 5px;
+  }
+}
+@container (max-width: 309px) {
+  .rt .tabs :is(#tab-telugu, #tab-interview) .icon {
+    display: none;
+  }
+}
+
+.rt .coach {
+  background: linear-gradient(117deg, #102b56, #0a1934 49%);
+  border: 1px solid #304f7d;
+  border-radius: 18px;
+  padding: clamp(12px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.rt .coach :is(button, summary, select) {
+  cursor: pointer;
+}
+.rt
+  .coach
+  :is(
+    button,
+    summary,
+    .coach-label,
+    .coach-meta,
+    .coach-view,
+    .film-controls label
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rt .coach .icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.rt .coach :is(.coach-top, .film-controls, .qa-info, .drill-controls) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rt .coach-top {
+  margin-bottom: 18px;
+}
+.rt .coach-label,
+.rt .qa-row small {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.rt .coach h2 {
+  color: var(--text);
+  margin: 6px 0 0;
+  font:
+    750 clamp(20px, 4cqi, 29px)/1.3 "Inter Variable",
+    sans-serif;
+}
+.rt .coach [lang="te"] {
+  font-family: "Noto Sans Telugu", sans-serif;
+}
+.rt .coach h2 span {
+  color: var(--gold);
+  font-size: 0.82em;
+  font-weight: 400;
+}
+.rt .coach :is(.coach-meta, .qa-info, .film-controls, .film-controls small) {
+  color: var(--mid);
+  font-size: 13px;
+}
+.rt .screening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(228px, 29%);
+  gap: 20px;
+}
+.rt .screening video {
+  width: 100%;
+  display: block;
+  background: #030a19;
+  aspect-ratio: 16/9;
+  border: 1px solid #395888;
+  border-radius: 12px;
+}
+.rt .film-error {
+  color: var(--gold);
+  padding-top: 10px;
+}
+/* Native media controls can obscure the last line on small players. */
+.rt .coach .film-caption {
+  display: none;
+  margin: 12px 0 0;
+  color: #e6f1ff;
+  border-left: 3px solid var(--gold);
+  padding-left: 12px;
+  line-height: 1.85;
+  font-size: 17px;
+}
+@container (max-width: 840px) {
+  .rt .coach .film-caption:not([hidden]) {
+    display: block;
+  }
+}
+.rt .film-controls {
+  padding-top: 10px;
+}
+.rt .film-controls select,
+.rt .coach button,
+.rt .qa-reveal summary {
+  padding: 10px 13px;
+  border-radius: 9px;
+  color: var(--text);
+  border: 1px solid #2f507b;
+  background: #0e2448;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 620;
+}
+.rt .film-controls select {
+  padding: 7px 9px;
+}
+.rt .coach button:hover:not(:disabled),
+.rt .coach summary:hover {
+  color: var(--gold);
+}
+.rt .coach button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.rt .chapters h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+.rt .chapters button {
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+  min-height: 50px;
+}
+.rt .chapters time {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rt .chapters button[aria-current="step"],
+.rt .coach-view button[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: #b39b62;
+  background: #153768;
+}
+.rt .coach summary {
+  list-style: none;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.rt .coach summary::-webkit-details-marker {
+  display: none;
+}
+.rt .coach summary .icon:last-child {
+  margin-left: auto;
+  color: var(--gold);
+}
+.rt .coach details[open] summary .icon:last-child {
+  transform: rotate(180deg);
+}
+.rt .coach :is(.transcript, .qa-row, .drill) {
+  border: 1px solid #284974;
+  border-radius: 12px;
+  margin-top: 12px;
+  background: #071631bd;
+}
+.rt .coach :is(.transcript, .qa-row) summary {
+  padding: 16px;
+}
+.rt .transcript section {
+  border-top: 1px solid var(--edge);
+  padding: 16px;
+}
+.rt .transcript button,
+.rt .qa-info button {
+  color: var(--gold);
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.rt .transcript p {
+  line-height: 2;
+  font-size: 17px;
+  margin: 12px 0;
+}
+.rt .transcript pre {
+  margin: 0;
+  padding: 14px;
+  background: #040e22;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.rt .transcript code {
+  color: #c4e2ff;
+  font-size: 14px;
+}
+.rt .coach-view {
+  gap: 4px;
+}
+.rt .qa-number {
+  font: italic 800 27px/1 var(--display);
+  color: var(--gold);
+}
+.rt .qa-row small {
+  display: block;
+  color: #94bdfc;
+  margin-bottom: 3px;
+}
+.rt .qa-row[open] {
+  border-color: #5276a9;
+}
+.rt .coach .qa-row summary {
+  gap: 16px;
+  font-size: 16px;
+}
+.rt .coach .qa-row p {
+  margin: 0;
+  padding: 0 26px 20px 56px;
+}
+.rt .interview-practice p {
+  line-height: 1.78;
+  color: #d2e0f7;
+  font-size: 15px;
+}
+.rt .drill {
+  padding: clamp(14px, 3.5cqi, 36px);
+}
+.rt .drill h3 {
+  font-size: clamp(18px, 3cqi, 26px);
+  margin: 16px 0;
+  line-height: 1.45;
+}
+.rt .drill > p {
+  color: var(--mid);
+  font-size: 14px;
+}
+.rt .qa-reveal {
+  margin-top: 16px;
+}
+.rt .qa-reveal summary {
+  width: fit-content;
+  color: var(--gold);
+}
+.rt .qa-reveal:not([open]) summary span:last-child,
+.rt .qa-reveal[open] summary span:first-of-type {
+  display: none;
+}
+.rt .qa-reveal p {
+  margin: 16px 0 0;
+}
+.rt .drill-controls {
+  margin-top: 16px;
+}
+.rt .coach button[data-qa="next"]:enabled {
+  background: var(--foil);
+  color: #071836;
+  font-weight: 750;
+}
+@container (max-width: 740px) {
+  .rt .screening {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .rt .chapters button {
+    min-height: 44px;
+  }
+  .rt .coach .qa-row summary {
+    gap: 10px;
+    font-size: 15px;
+  }
+  .rt .coach .qa-row p {
+    padding: 0 16px 16px;
+  }
+}
+@container (max-width: 440px) {
+  .rt .coach .coach-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .rt .coach .coach-view {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .rt .coach-view button {
+    flex: 1;
+    justify-content: center;
+  }
+  .rt
+    .coach
+    :is(.film-controls, .film-controls small, .qa-info, .qa-info button) {
+    font-size: 12px;
+  }
+  .rt .coach :is(.film-controls, .qa-info) {
+    gap: 4px;
+  }
+  .rt .coach .drill-controls button {
+    font-size: 13px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .rt .coach :is(.qa-row, .transcript) summary {
+    padding: 12px;
+  }
+  .rt .qa-number {
+    font-size: 20px;
+  }
+  .rt .coach .qa-row p {
+    padding-inline: 12px;
+  }
+  .rt .transcript section {
+    padding: 10px;
+  }
+}

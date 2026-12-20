@@ -42,7 +42,7 @@ const html =
   notice.replaceAll("-->", "-- >") +
   "\n-->";
 if (
-  /<script[^>]* src=|<link[^>]*stylesheet/.test(
+  /<script[^>]* src=|<link[^>]*href="(?!data:)/.test(
     html.slice(0, html.indexOf("<body")),
   ) ||
   !html.includes("<style>")

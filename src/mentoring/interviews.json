@@ -1,0 +1,578 @@
+{
+  "jsx": [
+    [
+      "What is JSX, and does React require it?",
+      "JSX is a syntax extension that lets me describe a UI tree inside JavaScript. A build tool turns the markup into calls that create React elements. React then uses those descriptions to decide what to render. I can build the same tree with `createElement` if my environment has no JSX transform."
+    ],
+    [
+      "How would you show the total price for two items in JSX?",
+      "I’d write `<p>{price * 2}</p>`. The braces switch to a JavaScript expression and the resulting number becomes a child. For a customer-facing price, I’d format that value using the currency and locale the checkout expects."
+    ],
+    [
+      "Why can’t I put an if statement or an entire object between braces?",
+      "A JSX expression slot expects an expression, so I’d use a ternary or calculate a value before returning JSX. An ordinary data object is an expression, but React can’t display it as a child. I’d select a property such as `user.name` or map its fields to elements."
+    ],
+    [
+      "Is it safe to render user-supplied text using JSX?",
+      "React escapes ordinary string children, so a comment containing a script tag is displayed as text. That protection doesn’t extend to deliberately inserting raw HTML. If rich text is essential, I constrain the allowed markup, sanitize it with a maintained library, and separately validate link destinations."
+    ]
+  ],
+  "components-props": [
+    [
+      "What is the relationship between a component, an element and props?",
+      "A component defines how part of the UI behaves. An element such as `<UserCard user={user} />` describes one use of that component. Props are the read-only inputs for that render. React can render two cards from the same function while keeping their local state separate."
+    ],
+    [
+      "How do you let a child change a selection owned by its parent?",
+      "I pass the selected ID down and an `onSelect` callback alongside it. When the user clicks, the child reports its ID through that callback. The parent updates state and sends the new selection back down. That keeps the decision in one place and the child reusable."
+    ],
+    [
+      "What happens if a child mutates a prop object?",
+      "It can change data that the parent and siblings still reference. It also keeps the same reference, so equality checks can miss the change. I’d send an event to the owner and replace the changed object there, preserving the previous render’s snapshot."
+    ],
+    [
+      "How would you design a reusable button API?",
+      "I’d use a native button and preserve its keyboard behavior, accessible name, disabled state and standard event props. I’d accept children for content and a small set of meaningful variants. I’d document the default button type so putting it inside a form doesn’t accidentally submit data."
+    ]
+  ],
+  "use-state": [
+    [
+      "Why is a state value unchanged immediately after I call its setter?",
+      "Each render sees a snapshot of state. Calling the setter queues an update for another render. It doesn’t rewrite the variable captured by the current handler. If I need to use a value immediately in that handler, I calculate it locally and pass the same value to the setter."
+    ],
+    [
+      "Starting at zero, what do two calls to setCount(count + 1) produce in one click?",
+      "Both calls read zero from the same render and request a replacement with one. The result is one. If I call `setCount(n => n + 1)` twice, React passes the pending result of the first updater to the second, so the result is two."
+    ],
+    [
+      "Why might a useState initializer run on every render?",
+      "With `useState(buildRows())`, JavaScript calls the function before React receives the argument on every render. I’d use `useState(buildRows)` to defer initialization. The initializer must be pure because Strict Mode may call it twice during development to detect mistakes."
+    ],
+    [
+      "When do you avoid storing a value in state?",
+      "I avoid storing something I can calculate from current props or state, such as the selected product when I already have the ID and product list. Duplicating it creates synchronization bugs. I only cache an expensive calculation after measuring its cost."
+    ]
+  ],
+  "events": [
+    [
+      "How does React handle a click handler passed in JSX?",
+      "I pass a function reference like `onClick={save}`. React calls it when the click occurs and supplies an event object. The expression `onClick={save()}` runs while rendering and passes its return value, which is usually a mistake unless it intentionally returns a handler."
+    ],
+    [
+      "How do you delete one row without triggering the row’s open action?",
+      "I prefer separate native controls for opening and deleting so their keyboard behavior is clear. If an existing row listens for bubbled clicks, I call `e.stopPropagation()` in the delete handler and pass the specific row ID to the delete action."
+    ],
+    [
+      "How do preventDefault and stopPropagation differ?",
+      "`preventDefault()` cancels a cancelable browser action, like navigating after a form submission. `stopPropagation()` stops further propagation through the event path. One doesn’t imply the other. I choose based on whether I’m trying to prevent navigation or an ancestor’s handler."
+    ],
+    [
+      "How would you track interactions when a nested control stops bubbling?",
+      "I’d attach `onClickCapture` to the tracking boundary so it receives the event on the way down. I’d inspect the target to identify the actual control and the current target to identify the boundary. I’d avoid recording sensitive input values and check for duplicate tracking."
+    ]
+  ],
+  "conditional-rendering": [
+    [
+      "How do you handle loading, error, empty and success states?",
+      "I give each state a clear branch, usually with early returns for the initial loading and failure cases. Once data is available, I distinguish an empty result from an error. For a background refresh I keep existing data visible and show a smaller updating indicator."
+    ],
+    [
+      "How would you render an unread badge only for positive counts?",
+      "I’d write `{unread > 0 && <Badge count={unread} />}`. The comparison returns a boolean. When there are no unread messages, React skips false and the badge disappears without leaving a stray zero in the UI."
+    ],
+    [
+      "Does returning null reset the component’s state?",
+      "No. If the parent still renders that component at the same position, it can return null and retain its own state. Its rendered children disappear and unmount. If the parent removes the component entirely, the component’s own state is discarded as well."
+    ],
+    [
+      "Would you hide or unmount an expensive editor when a panel closes?",
+      "I’d first decide whether the draft must survive closing. Hiding preserves the mounted editor but can keep subscriptions and memory alive. Unmounting releases those resources if cleanup is correct. For a heavy editor I’d usually preserve the draft separately and remount the UI when needed."
+    ]
+  ],
+  "lists-keys": [
+    [
+      "What does a key tell React?",
+      "A key gives an element a stable identity among siblings so React can match items across insertions, deletions and reordering. It works together with the element type. I use a stable ID from the data and pass the ID separately if the child needs to read it."
+    ],
+    [
+      "How would you render editable tasks that users can reorder?",
+      "I’d use `tasks.map(task => <Row key={task.id} task={task} />)`. If a user moves a task, React can associate the existing row state with that task at its new position. I’d test by typing into a row, reordering and checking that the draft follows the task."
+    ],
+    [
+      "When is an array index a risky key?",
+      "If a new item is inserted at the front, the same index now refers to a different item. Local state, focus or uncontrolled values can appear on the wrong row. I’d consider an index only for a genuinely fixed list where the position itself represents identity."
+    ],
+    [
+      "How do you handle keys for optimistic items before a server assigns IDs?",
+      "I assign a stable client ID when the item is created and keep that as its UI key while the item is displayed. When the server replies, I reconcile the saved ID into the existing record. Changing the key on acknowledgement could remount the row and lose focus."
+    ]
+  ],
+  "immutable-updates": [
+    [
+      "Why should state updates be immutable in React?",
+      "A previous render should still describe the values it originally received. Mutating shared objects breaks that guarantee. Returning a new reference for a changed value also lets React and memoized children detect changes efficiently while unchanged branches keep their references."
+    ],
+    [
+      "How do you change only the city in a nested address?",
+      "I’d use `setUser(u => ({ ...u, address: { ...u.address, city } }))`. I copy both the user and address because both are on the changed path. Other branches keep their references, and the functional updater reads the latest pending user."
+    ],
+    [
+      "Is copying an array enough before editing one of its objects?",
+      "No. A spread such as `[...rows]` copies the container, but each item still refers to the original object. I’d map the array and return a new object for the matching ID, leaving every untouched row as it was."
+    ],
+    [
+      "Would you deep-clone the entire state tree for every edit?",
+      "I generally avoid it. Replacing every reference wastes work and invalidates memoized selectors even for unchanged data. I’d use structural sharing, normalize deeply nested entities, or use Immer through Redux Toolkit when the update logic becomes difficult to read."
+    ]
+  ],
+  "controlled-forms": [
+    [
+      "What makes a form control controlled?",
+      "React supplies its current value through `value` or `checked`, and an event handler updates the state behind it. With an uncontrolled field, the DOM owns the current value after initialization. I choose controlled fields when live validation or dependent UI needs the value on each change."
+    ],
+    [
+      "How would you implement a controlled checkbox?",
+      "I’d initialize a boolean, bind `checked={accepted}` and update it with `onChange={e => setAccepted(e.target.checked)}`. The checked property tells me whether it’s selected. The value property represents the submission value and doesn’t tell me whether the user ticked it."
+    ],
+    [
+      "Why does React warn about switching an input from uncontrolled to controlled?",
+      "This usually happens when the first render passes undefined and an API response later supplies a string. For a controlled text field I initialize it to an empty string or pass `value={name ?? \"\"}`. I keep the field controlled throughout that mounted lifetime."
+    ],
+    [
+      "How would you keep a large form responsive?",
+      "I’d profile a keystroke, keep rapidly changing state close to each field, and subscribe components only to the values they need. I’d update the input immediately, debounce remote validation and ignore stale responses. For fields I only need on submit I’d consider uncontrolled inputs with FormData."
+    ]
+  ],
+  "lifting-state": [
+    [
+      "What does lifting state up mean?",
+      "When multiple components must agree on a value, I move ownership to their closest common parent. That parent passes the value down and gives children callbacks to request changes. The key benefit is one authoritative value for all the views."
+    ],
+    [
+      "How would you synchronize a search box and results list?",
+      "I’d keep `query` in the search page. The search box receives the current query and an edit callback, while the results list receives the query or the filtered data. A clear button can reset that same value, so the input and results stay consistent."
+    ],
+    [
+      "Why avoid two pieces of state synchronized by effects?",
+      "It introduces an extra render where the values can disagree and forces me to decide which side wins if both change. I’d store the shared value once. If a child needs an editable draft, I define explicit save and cancel behavior so the draft has a separate purpose."
+    ],
+    [
+      "Would you lift all state to the application root?",
+      "I keep state at the smallest scope that satisfies its readers and writers. Moving every keystroke to the root increases coupling and can cause unnecessary rendering. If distant screens share complex state, I consider context or an external store with suitable subscriptions."
+    ]
+  ],
+  "use-effect": [
+    [
+      "What is the purpose of useEffect?",
+      "I use an effect to synchronize a committed component with something outside React, like a connection, timer or browser API. Its setup starts the synchronization. Cleanup stops it before setup runs again with changed dependencies and when the component unmounts."
+    ],
+    [
+      "How would you maintain one chat connection per selected room?",
+      "I’d write `useEffect(() => { const c = connect(roomId); return () => c.disconnect(); }, [roomId])` assuming connect is a stable import. Each cleanup closes the connection created by that specific setup. I’d test rapid room changes and unmounting for leaked subscriptions."
+    ],
+    [
+      "Why does my effect connect twice during development?",
+      "With Strict Mode at the root, React runs an additional setup and cleanup cycle in development to expose missing cleanup. I’d verify that disconnect fully reverses connect. A ref that suppresses the second setup can hide the bug and leave the component disconnected."
+    ],
+    [
+      "How do you fix an infinite effect loop without hiding dependencies?",
+      "I check whether the effect writes state that changes one of its own dependencies. For derived UI I remove the effect and calculate the value during render. For a real subscription, I move incidental objects inside setup, depend on the actual reactive inputs, and use functional updates where appropriate."
+    ]
+  ],
+  "use-ref": [
+    [
+      "When do you choose a ref over state?",
+      "I choose a ref for a mutable value that needs to persist across renders without triggering a render when it changes. A timer ID is a good example. If a value determines what the user sees, I store that value in state."
+    ],
+    [
+      "How would you focus an input after an explicit user action?",
+      "I create `const field = useRef(null)`, attach it with `ref={field}`, and call `field.current?.focus()` from the button handler. React assigns the node during commit and clears it when removed. If the click mounts the input, I focus it after it becomes available."
+    ],
+    [
+      "Why doesn’t changing ref.current update my displayed counter?",
+      "React doesn’t schedule a render for a ref write. The counter might appear to change on some unrelated render, which makes the UI misleading. I’d use state for the displayed count and a functional updater when incrementing it."
+    ],
+    [
+      "Can refs fix stale closures in a long-running subscription?",
+      "A ref can hold the latest committed value for an event callback that must stay subscribed. I’d first consider a functional state update or a dependency-driven subscription. If the value changes what I’m subscribing to, I reconnect rather than hiding that dependency in a ref."
+    ]
+  ],
+  "use-reducer": [
+    [
+      "How does useReducer differ from useState?",
+      "Both manage component state. With useReducer I dispatch an event describing what happened and a pure reducer computes the next state. I use it when several fields change together or many handlers need to follow the same transition rules."
+    ],
+    [
+      "How would you implement a cart quantity update?",
+      "I’d dispatch an action like `{ type: \"quantityChanged\", id, quantity }`. The reducer validates the quantity, maps the items and replaces only the matching row. I’d derive totals from those items so a quantity change can’t leave a stale total behind."
+    ],
+    [
+      "Can you call an API or generate a random ID inside a reducer?",
+      "I keep the reducer deterministic. I create the ID when handling the event and include it in the action. I perform the API request in the layer coordinating the operation, then dispatch success or failure. That makes each reducer case straightforward to replay and test."
+    ],
+    [
+      "How do you test reducer logic for overlapping requests?",
+      "I’d model request started, resolved and rejected as separate actions carrying an ID. The reducer records the active ID and ignores results from older requests. In a unit test I’d start A, start B, resolve B, then resolve A and verify that B remains visible."
+    ]
+  ],
+  "context": [
+    [
+      "What problem does React Context solve?",
+      "Context lets a component read a value supplied by an ancestor without passing it through every intermediate component. I often use it for a theme, locale or a scoped service. The provider still needs a source for that value, such as state or a reducer."
+    ],
+    [
+      "What happens when providers for the same context are nested?",
+      "A consumer reads the nearest matching provider above it. I can set an application theme and override it in a preview panel. Outside both providers React uses the default passed to `createContext`. A provider explicitly passing undefined still supplies undefined."
+    ],
+    [
+      "Why does a memoized component re-render when context changes?",
+      "React tracks the context the component reads independently of prop equality. A new provider value, compared with `Object.is`, can update that consumer even if its props haven’t changed. I’d split unrelated values and stabilize the provider object when its contents haven’t changed."
+    ],
+    [
+      "When would you move from context to a store like Redux Toolkit?",
+      "I’d look at how frequently data changes, how many consumers need different slices and whether the team needs tooling for complex transitions. Context works well for scoped shared values. For large shared domain state, selectors, predictable updates and DevTools can justify a store."
+    ]
+  ],
+  "custom-hooks": [
+    [
+      "What is a custom Hook?",
+      "It’s a function named with the use prefix that packages logic using React Hooks. For example, `useOnline` can own the subscription and return a boolean. Calling components choose how to display it. The hook follows the Rules of Hooks just like a component."
+    ],
+    [
+      "If two components call the same custom Hook, do they share state?",
+      "Each invocation has its own hook state associated with its component. Two calls to `useCounter` create independent counters. If I need shared data, I move the state to a common owner or have the hook subscribe to the same context or external store."
+    ],
+    [
+      "How do you disable a custom Hook conditionally?",
+      "I call the hook unconditionally at the top level and pass an option such as `enabled`. The effect inside can skip setup when disabled. When that flag changes, React runs the previous cleanup. This keeps the hook order stable across renders."
+    ],
+    [
+      "What would you look for in a custom Hook code review?",
+      "I’d check that the API describes a useful responsibility, exposes only what callers need and cleans up external work. I’d test input changes, unmounting, failure and stale results. I avoid generic lifecycle wrappers that obscure which values should trigger synchronization."
+    ]
+  ],
+  "composition": [
+    [
+      "What does composition mean in React?",
+      "I build a larger UI by nesting smaller components or passing elements as props. A card can own its border and spacing while the caller chooses its contents. That lets me reuse the layout across features without putting every possible feature inside the card."
+    ],
+    [
+      "How would you design a dialog with interchangeable actions?",
+      "I’d provide a title, children for the body and a footer slot for actions. The shared dialog owns accessible labeling, focus handling and dismissal. A checkout screen can supply a Confirm button, while a settings screen can provide Save and Cancel."
+    ],
+    [
+      "Why can a component with many boolean props become difficult to maintain?",
+      "Combinations like `showActions`, `isEditable` and `compact` can create ambiguous or unsupported states. I’d use explicit variants for mutually exclusive designs and composition for optional content. That makes the allowed combinations clearer to both callers and tests."
+    ],
+    [
+      "Can composition help with prop drilling?",
+      "Yes. If intermediate components only forward data so a deep child can use it, the owner can construct that child and pass the element through a layout slot. I’d use context instead when many independent descendants genuinely need the same data."
+    ]
+  ],
+  "data-fetching": [
+    [
+      "How would you model a reliable API request in React?",
+      "I distinguish the initial loading, success, empty and error states. I also keep refresh status separate so I can preserve usable results during a refetch. The request needs cleanup or stale-result protection when its inputs change."
+    ],
+    [
+      "What happens when fetch receives an HTTP 404 response?",
+      "The promise usually resolves with a Response because the server replied. I check `response.ok` before treating the payload as a success, then handle the status and error body appropriately. Network failures and aborts take the rejection path, and a successful status can still have an invalid payload."
+    ],
+    [
+      "How do you prevent a slow search response from overwriting a newer one?",
+      "I create an AbortController for each request and abort it when the query changes. I also guard state updates with a request ID or an ignore flag so outdated results, errors and loading flags can’t win after further asynchronous work. I test by resolving two requests in reverse order."
+    ],
+    [
+      "When would you use a query library instead of a local effect?",
+      "If multiple screens need cached results, deduplication, retries and invalidation, I’d use the framework’s data loader or a query library such as RTK Query. I’d use stable query keys that include the relevant filters and user scope. A local effect can be enough for a small isolated integration."
+    ]
+  ],
+  "memoization": [
+    [
+      "How do memo, useMemo and useCallback differ?",
+      "`memo` lets React skip rendering a component when its props are unchanged. `useMemo` caches the result of a calculation, and `useCallback` preserves a function reference while dependencies stay equal. I use them to address a measurable cost. Correct behavior must survive recomputation."
+    ],
+    [
+      "A large filtered list re-renders on every theme change. What would you do?",
+      "I’d profile the interaction to identify whether filtering or rendering the rows is expensive. I can cache the filtered array using `[rows, query]` and memoize the list when its other props are stable. If the list reads the changing theme directly, I’d expect that consumer to update."
+    ],
+    [
+      "Why can a custom memo comparison cause a stale click handler?",
+      "If the comparison ignores a changed function prop, React may reuse a render whose handler captured old state. I compare every prop that affects output or behavior, including callbacks. I’d prefer simpler props over a deep custom comparison whose cost can exceed rendering."
+    ],
+    [
+      "How would you prove that memoization improved performance?",
+      "I’d capture the same user interaction and dataset before and after the change. I’d compare commit duration in the React Profiler and input latency on a representative device. I’d also check memory and complexity. If the interaction doesn’t improve meaningfully, I remove the extra caching."
+    ]
+  ],
+  "refs-imperative": [
+    [
+      "What is useImperativeHandle for?",
+      "It lets a component control what a parent receives through a ref. A search field can expose `focus()` and keep its actual DOM structure private. I use this when a parent needs to trigger a specific imperative operation that is awkward to express as a prop."
+    ],
+    [
+      "How would you expose only focus on a custom input?",
+      "I’d attach a private ref to the native input. Inside the component I’d call `useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), [])`. The parent can call the exposed method from an event without knowing how the input is implemented."
+    ],
+    [
+      "What changed about function component refs in React 19?",
+      "In React 19 a function component can receive `ref` as a prop and pass it to a DOM element or use it with an imperative handle. On React 18 I’d use `forwardRef`. For a shared library I check the supported React versions before changing its ref API."
+    ],
+    [
+      "How would you prevent an exposed method from using old props?",
+      "If the handle closes over a changing prop or state value, I include that value in the dependency list so React recreates the handle when needed. When the method only uses the previous state to compute the next one, a functional updater can avoid capturing that state."
+    ]
+  ],
+  "layout-effects": [
+    [
+      "How does useLayoutEffect differ from useEffect?",
+      "A layout effect runs after React commits DOM changes and before the browser repaints. I use it when a measurement must affect the visible layout immediately. A passive effect generally lets the browser paint first, although interaction timing can vary. Layout effects can delay painting."
+    ],
+    [
+      "How would you position a tooltip without flicker?",
+      "I’d render a measurable tooltip, read its bounding rectangle in `useLayoutEffect`, compare it with the space above and below the target, and update its position before paint. I’d also account for scrolling, resizing and content changes if it stays open."
+    ],
+    [
+      "Why can measuring the DOM in many components hurt performance?",
+      "A layout read after a style write can force the browser to calculate layout synchronously. Repeated reads and writes can cause layout thrashing. I’d batch reads, apply changes together, avoid setting identical measurements, and use CSS for placement wherever possible."
+    ],
+    [
+      "How would you handle a component that requires layout information during server rendering?",
+      "The server has no browser layout to measure. I’d render a stable fallback or a CSS-based approximation that matches the initial client render. If the content is meaningless without measurement, I’d show it after the client mounts. I’d keep layout-dependent logic out of the server output."
+    ]
+  ],
+  "portals": [
+    [
+      "What does createPortal change?",
+      "It changes where React places a subtree in the DOM. The subtree still belongs to its original React parent, so it retains access to that parent’s context and participates in React event propagation. I use portals for overlays that need to escape clipping or stacking constraints."
+    ],
+    [
+      "How would you render a menu outside a scrolling container?",
+      "I’d use `createPortal(<Menu />, overlayRoot)` with a stable target outside the clipping ancestor. I’d position it relative to the trigger, account for scroll and resize, and close it when the trigger disappears. The target must exist before I create the portal."
+    ],
+    [
+      "Why does clicking inside a portal trigger a parent onClick handler?",
+      "React events propagate through the React tree, even when the target lives elsewhere in the DOM. I’d check the intended interaction boundary. I can stop propagation inside the overlay or move its React ownership if the parent should never receive those events."
+    ],
+    [
+      "What else is required for an accessible modal rendered through a portal?",
+      "I give the dialog an accessible name, move focus inside on open, contain keyboard focus while modal, and make background content inert. I support Escape where dismissal is allowed and restore focus to a sensible element on close. I’d test with a keyboard and screen reader."
+    ]
+  ],
+  "error-boundaries": [
+    [
+      "What does an error boundary catch?",
+      "An error boundary can replace a failing descendant subtree with fallback UI when React encounters an error during rendering or associated React lifecycle work. A class boundary uses `getDerivedStateFromError` to select fallback state and `componentDidCatch` to report the failure. It can’t catch its own failure."
+    ],
+    [
+      "Where would you place boundaries on a dashboard?",
+      "I’d have a route-level fallback and narrower boundaries around independently useful widgets such as charts. If one chart crashes, navigation and other panels should still work. I report the error and component stack with a release identifier and avoid logging sensitive user data."
+    ],
+    [
+      "Why didn’t a boundary catch a rejected request in my click handler?",
+      "An ordinary click handler or asynchronous callback runs outside the render work that a boundary wraps. I handle expected request failures in that operation and display a useful local error. If recovery requires replacing a subtree, I can surface an unexpected failure during a later render."
+    ],
+    [
+      "How should a retry button recover from a render error?",
+      "I first fix or invalidate the input that caused the failure, such as stale cached data. Then I reset the boundary’s error state or remount it with a new key. Retrying with identical broken input can cause a failure loop, so I provide a safe alternative when retries fail."
+    ]
+  ],
+  "code-splitting": [
+    [
+      "What does React.lazy do with a dynamic import?",
+      "`lazy` creates a component that starts loading its module when React first tries to render it. The promise should resolve to an object whose default export is the component. React caches the loading promise and resolved component. I declare the lazy component outside the rendering function."
+    ],
+    [
+      "Where would you put Suspense when loading a reports page?",
+      "I keep shared navigation and previously usable controls outside the boundary. I wrap the report region in Suspense and use a skeleton that reserves roughly the same space. That shows what’s loading and avoids shifting the rest of the page when the module arrives."
+    ],
+    [
+      "What happens if a lazy-loaded chunk fails after deployment?",
+      "A rejected lazy import reaches the nearest error boundary. I’d offer recovery, log the failed release and consider a controlled refresh for stale deployment assets. Resetting a boundary alone may reuse the rejected lazy promise, so I avoid blindly retrying in a loop."
+    ],
+    [
+      "How do you decide what to split?",
+      "I’d inspect the bundle and measure the startup cost and navigation latency on a realistic connection. Large routes and rarely opened tools are strong candidates. Too many tiny chunks can create waterfalls. I might preload a likely next route on user intent and verify the improvement."
+    ]
+  ],
+  "compound-components": [
+    [
+      "What is the compound component pattern?",
+      "It’s a group of components that cooperate through a common owner. For tabs, the root manages selection, triggers request changes and panels read the active ID. The consumer can arrange the parts while the shared behavior stays consistent."
+    ],
+    [
+      "How do you support both controlled and uncontrolled tabs?",
+      "I expose `value` and `onValueChange` for controlled usage and `defaultValue` for internal initialization. The root derives one effective selection from the chosen mode, publishes it to the parts and reports changes consistently. I avoid switching modes during a mounted lifetime."
+    ],
+    [
+      "How do you prevent a Tab from being used outside its Tabs parent?",
+      "I create a context with an explicit missing-provider default. A small custom hook reads it and throws a descriptive error when the provider is absent. That makes misuse obvious. I also test nested tab groups so each child reaches its nearest root."
+    ],
+    [
+      "How would you test the accessibility of compound tabs?",
+      "I’d verify the tablist, tab and tabpanel roles, unique ID links, selected state and a single active tab stop. I’d test arrow keys, Home, End and focus behavior after a tab disappears. For expensive panels I might use manual activation so moving focus doesn’t start unwanted loads."
+    ]
+  ],
+  "external-stores": [
+    [
+      "What problem does useSyncExternalStore solve?",
+      "It connects React to a source of truth outside React, such as a browser API or an external state container. React reads a snapshot and subscribes to notifications so it can check for changes and keep the committed UI consistent across concurrent rendering."
+    ],
+    [
+      "How would you expose browser online status through a hook?",
+      "I’d implement a stable subscribe function that listens to both online and offline events and returns a cleanup removing both. My snapshot reads `navigator.onLine`. For server rendering I supply a consistent initial snapshot. Online status is a hint, so actual requests still need error handling."
+    ],
+    [
+      "Why can getSnapshot cause an infinite render loop?",
+      "If it creates a fresh object every time, React sees a different snapshot even when the store didn’t change. I’d return an immutable value directly or cache the snapshot by store version. Repeated reads with no intervening change must compare equal with `Object.is`."
+    ],
+    [
+      "How would you hydrate an external store containing user-specific data?",
+      "I create an isolated store per request, serialize only safe initial data and initialize the client from that same snapshot. `getServerSnapshot` must match the value used during hydration. After hydration, live updates come through the subscription. A global server singleton could leak state between requests."
+    ]
+  ],
+  "reconciliation": [
+    [
+      "How does React decide whether to preserve state?",
+      "State is associated with a component’s position in the rendered tree. Within a parent, React uses the element type and its key or unkeyed position to match children. If that identity survives, state can be preserved even when props change. Replacing the identity resets that subtree."
+    ],
+    [
+      "How would you reset a chat draft when switching contacts?",
+      "I’d use `<Chat key={contact.id} contact={contact} />` if each contact switch should start a clean chat. That remounts the chat subtree, including its local input state. If users expect drafts to survive switching back, I store the drafts by contact ID outside that subtree."
+    ],
+    [
+      "Why can defining a component inside another component reset an input?",
+      "Each parent render creates a new function object for the nested component type. React can treat it as a replacement and remount the subtree, losing state and focus. I move the component definition to module scope and pass the values it needs as props."
+    ],
+    [
+      "Does every re-render mean the browser DOM was changed?",
+      "No. During render React computes the next UI and reconciles it with the previous one. During commit it applies the necessary host changes. A component can run again and produce equivalent output with no visible DOM change. That’s why I measure rendering work separately from layout and paint."
+    ]
+  ],
+  "use-transition": [
+    [
+      "What does useTransition give you?",
+      "It gives me a pending flag and a function that marks updates as transitions. React can interrupt non-urgent rendering to process urgent interactions and restart the work with fresh inputs. I use it when a slower view can update after an immediate interaction."
+    ],
+    [
+      "How would you keep typing responsive while updating search results?",
+      "I’d set the controlled input state immediately, then call `startTransition(() => setQuery(next))` for the expensive results view. I’d keep that view isolated so the urgent render can skip it, and use the pending flag for subtle feedback while previous results remain visible."
+    ],
+    [
+      "Will startTransition move an expensive JavaScript loop off the main thread?",
+      "No. The callback starts immediately, and React can prioritize the updates it schedules. It can’t interrupt a single synchronous calculation in the middle of that calculation. I’d reduce the work, split it into chunks, or use a Web Worker for genuinely CPU-heavy processing."
+    ],
+    [
+      "How do transitions interact with async updates in React 19?",
+      "An async Action can keep the transition pending across an await. With the current limitation, I wrap state setters after the await in another `startTransition` when I need them marked as transition updates. I still handle response ordering with request IDs or an abstraction that manages sequencing."
+    ]
+  ],
+  "use-deferred-value": [
+    [
+      "How does useDeferredValue work?",
+      "I pass a value to `useDeferredValue` and give the returned value to the slow part of the UI. React can render the urgent update with the previous deferred value and then attempt a background render with the new one. New input can interrupt that background work."
+    ],
+    [
+      "When would you choose it over useTransition?",
+      "If I control the state update, I can wrap the non-urgent update in a transition. If I only receive a changing prop from another component, I can defer that value locally. For example, a results panel can defer a search query without modifying the input component."
+    ],
+    [
+      "Does deferring a query debounce API requests?",
+      "No. There’s no fixed waiting period and it doesn’t guarantee fewer requests. Deferral helps schedule rendering. If I need to reduce network traffic, I use debouncing or a data cache, and I protect against stale responses independently."
+    ],
+    [
+      "Why is my slow list still running on every keypress?",
+      "I’d check whether the urgent parent render still renders the expensive child even with the old query. A memoized list can skip that work if its props stay stable. I’d also check for a fresh array or object created on each render that defeats the optimization."
+    ]
+  ],
+  "use-api": [
+    [
+      "What can React 19’s use API read?",
+      "It can read a context or the value of a promise during render. With a pending promise the component suspends, so the nearest Suspense boundary can show a fallback. A fulfilled promise supplies the data, while a rejected one can reach an error boundary."
+    ],
+    [
+      "How would you stream profile data into a client component?",
+      "In a framework supporting Server Components I’d start the request on the server, pass a stable promise into a client component and read it with `use(userPromise)` inside Suspense. I’d only pass data safe for the client and put the boundary around the portion that can arrive later."
+    ],
+    [
+      "Why shouldn’t I call use on a new fetch promise on every client render?",
+      "If each retry creates a new pending promise, rendering can keep suspending and the network can receive duplicate requests. I’d reuse a promise from a supported cache or pass a stable promise from the server. I’d handle failures with a boundary or a deliberate recovery value."
+    ],
+    [
+      "Can use be called inside a condition or a try block?",
+      "Unlike ordinary Hooks, `use` can appear inside conditions and loops, but it must still run inside a component or hook. I avoid wrapping it in try and catch because React uses suspension to coordinate rendering. I place Suspense and an error boundary around the relevant subtree."
+    ]
+  ],
+  "actions": [
+    [
+      "What does useActionState return?",
+      "It returns the latest action result, a dispatch function and an isPending flag. The action receives the previous result first and the submitted payload second. This lets me keep validation feedback and pending UI connected to the submission that produced them."
+    ],
+    [
+      "How would you wire a signup form in React 19?",
+      "I’d call `useActionState(register, initialState)` and pass the returned dispatch function to the form’s action prop. The register function reads FormData from its second argument. I disable submission while pending, render field errors from the result and validate again on the server."
+    ],
+    [
+      "Why did my async action report that it ran outside an action context?",
+      "A manual call to the dispatch function can happen outside the context React expects for pending tracking. Passing it to `<form action={dispatch}>` establishes that context. For a programmatic async dispatch I’d wrap the call in `startTransition`."
+    ],
+    [
+      "How do you handle failed submissions and duplicate writes?",
+      "I return structured feedback for expected validation failures and route unexpected failures to suitable error handling. I preserve important user input and remember that successful function actions reset uncontrolled form fields. For duplicate writes I use server-side idempotency or uniqueness constraints alongside pending UI."
+    ]
+  ],
+  "use-optimistic": [
+    [
+      "What does useOptimistic represent?",
+      "It gives me a temporary view derived from a confirmed base value while an Action is pending. I supply an update function that computes the optimistic result. Once the Action finishes, the displayed value follows the latest confirmed state, so I still need to persist the real change."
+    ],
+    [
+      "How would you build an optimistic Like button?",
+      "I’d call `useOptimistic(likes, n => n + 1)` and trigger the optimistic update inside an Action. I’d then save the like and refresh the authoritative count. I’d decide whether repeated clicks should be ignored or treated as distinct actions based on the product rules."
+    ],
+    [
+      "Why does an optimistic item appear briefly and disappear after success?",
+      "Often the server write succeeded but the base data still contains the old list when the Action ends. I’d update or revalidate that base before finishing. I also check whether the optimistic dispatch actually ran inside an Action so its lifetime matches the request."
+    ],
+    [
+      "How do you handle optimistic failures and overlapping edits?",
+      "I keep the update function pure so React can reapply pending changes against fresh base data. I use stable operation IDs to reconcile temporary rows with server records and handle races on the server. On failure I explain what wasn’t saved and preserve enough information for a safe retry."
+    ]
+  ],
+  "state-machines": [
+    [
+      "What is the advantage of modeling a React workflow as a state machine?",
+      "I define valid states, the events they accept and the transitions between them. A request might be idle, submitting, successful or failed. A single status prevents contradictory flags, and the transition rules make behavior easier to explain, review and test."
+    ],
+    [
+      "How would you model that workflow in TypeScript?",
+      "I’d use a discriminated union with a status field. The success case contains data, the failure case contains an error and the submitting case can carry a request ID. A switch narrows the state safely, and an exhaustive check catches a newly added case that I forgot to handle."
+    ],
+    [
+      "Does ignoring a second submit action in the reducer prevent duplicate network requests?",
+      "Only if the request layer also respects that transition. A click handler could still start a request before the reducer ignores the event. I’d guard the operation, disable submission while appropriate and enforce idempotency on the server. I’d also discard completions for stale request IDs."
+    ],
+    [
+      "How do you decide between a reducer and a state machine library?",
+      "For a short, flat flow I use a reducer with explicit events and tests for allowed and rejected transitions. A library becomes useful when the feature has parallel regions, nested states, timers or cancellation rules that are difficult to reason about together. I’d compare that benefit with the team’s maintenance cost."
+    ]
+  ],
+  "headless-components": [
+    [
+      "What is a headless React component or hook?",
+      "It packages behavior, state and interaction rules while letting the consumer choose markup and presentation. A disclosure hook might expose its open state and prop getters for the trigger and panel. A settings section and an FAQ can then share behavior while looking different."
+    ],
+    [
+      "What would your disclosure button prop getter return?",
+      "I’d return a button type, an onClick handler, `aria-expanded` from the open state and `aria-controls` pointing to the panel ID. I’d use a native button and link it to a panel with a stable ID from `useId`. That gives keyboard users the expected button behavior."
+    ],
+    [
+      "How do you avoid losing handlers when consumers pass their own props?",
+      "I’d accept consumer props as input to the getter and compose their handler with the internal one. I’d document whether calling `preventDefault()` cancels the internal action. If both sides need a ref, I merge them intentionally. A simple object spread can silently overwrite either handler."
+    ],
+    [
+      "How would you verify that a headless component is accessible across different designs?",
+      "I’d render at least two different consumers, then test names, roles, state changes, keyboard interaction and focus with the actual markup. I’d check that multiple instances have unique IDs and that disabled controls behave correctly. Automated checks help, but I’d also use a keyboard and screen reader."
+    ]
+  ]
+}

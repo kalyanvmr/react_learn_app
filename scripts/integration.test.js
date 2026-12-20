@@ -143,3 +143,84 @@ test("Offline project links use the cached shell without intercepting sibling si
   assert.equal(request("https://example.test/other/"), null);
   assert.equal(request(scope + "other.html"), null);
 });
+
+test("Every Learning path topic has a Telugu video, timed transcript and interview set", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const root = "src/mentoring/";
+  const stories = JSON.parse(readFileSync(root + "telugu.json", "utf8"));
+  const interviews = JSON.parse(readFileSync(root + "interviews.json", "utf8"));
+  const ids = trainer.db["api/lessons.json"].map(({ id }) => id).sort();
+  assert.deepEqual(Object.keys(stories).sort(), ids);
+  assert.deepEqual(Object.keys(interviews).sort(), ids);
+  assert.deepEqual(
+    readdirSync(root + "videos")
+      .filter((f) => f.endsWith(".mp4"))
+      .sort(),
+    ids.map((id) => id + ".mp4").sort(),
+  );
+  const questions = new Set();
+  for (const id of ids) {
+    const clip = readFileSync(root + "videos/" + id + ".mp4");
+    assert.equal(clip.toString("ascii", 4, 8), "ftyp", id);
+    const { title, duration, steps } = stories[id];
+    assert.ok(title && duration > 0);
+    assert.equal(steps.length, 4);
+    assert.equal(steps[0].start, 0);
+    for (const [i, step] of steps.entries()) {
+      const end = steps[i + 1]?.start ?? duration;
+      assert.ok(step.label && step.code.length && step.cues.length);
+      let prev = step.start;
+      for (const cue of step.cues) {
+        assert.ok(cue.start >= prev && cue.start < end, id);
+        assert.match(cue.text, /\p{Script=Telugu}/u);
+        prev = cue.start;
+      }
+    }
+    assert.equal(interviews[id].length, 4);
+    for (const [prompt, answer] of interviews[id]) {
+      assert.ok(prompt.trim() && answer.trim() && !questions.has(prompt), id);
+      questions.add(prompt);
+    }
+  }
+});
+
+test("Offline video seeking serves the requested bytes of the cached MP4", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const scope = "https://example.test/reactready/";
+  let handle;
+  runInNewContext(readFileSync("scripts/service-worker.js", "utf8"), {
+    self: {
+      registration: { scope },
+      addEventListener: (event, cb) => {
+        if (event === "fetch") handle = cb;
+      },
+    },
+    caches: { open: async () => ({ match: () => new Response("0123456789") }) },
+    URL,
+    Response,
+    files: ["assets/lesson.mp4"],
+    version: "test",
+  });
+  for (const [range, status, expected, body] of [
+    ["bytes=2-5", 206, "bytes 2-5/10", "2345"],
+    ["bytes=7-", 206, "bytes 7-9/10", "789"],
+    ["bytes=-2", 206, "bytes 8-9/10", "89"],
+    ["bytes=9-20", 206, "bytes 9-9/10", "9"],
+    ["bytes=10-", 416, "bytes */10", ""],
+    ["bytes=6-1", 416, "bytes */10", ""],
+    ["bytes=0-1,3-4", 200, null, "0123456789"],
+  ]) {
+    const response = await new Promise((resolve) =>
+      handle({
+        request: new Request(scope + "assets/lesson.mp4", {
+          headers: { Range: range },
+        }),
+        respondWith: resolve,
+      }),
+    );
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("Content-Range"), expected);
+    assert.equal(await response.text(), body);
+  }
+});
